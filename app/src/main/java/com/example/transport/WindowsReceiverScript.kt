@@ -12,7 +12,7 @@ object WindowsReceiverScript {
         Add-Type -AssemblyName System.Windows.Forms
         Add-Type -AssemblyName System.Drawing
 
-        Add-Type -TypeDefinition @"
+        Add-Type -TypeDefinition @'
         using System;
         using System.Runtime.InteropServices;
         public class SlideInput {
@@ -39,7 +39,7 @@ object WindowsReceiverScript {
                 keybd_event(modVk, 0, KEYUP, UIntPtr.Zero);
             }
         }
-        "@
+        '@
 
         # Shared laser state updated by UDP loop, drawn by STA overlay thread
         ${'$'}laserState = [hashtable]::Synchronized(@{
@@ -61,7 +61,7 @@ object WindowsReceiverScript {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
 
-            Add-Type -TypeDefinition @"
+            Add-Type -TypeDefinition @'
             using System;
             using System.Windows.Forms;
             public class LaserOverlayForm : Form {
@@ -76,7 +76,7 @@ object WindowsReceiverScript {
                 }
                 protected override bool ShowWithoutActivation { get { return true; } }
             }
-"@ -ReferencedAssemblies System.Windows.Forms
+        '@ -ReferencedAssemblies System.Windows.Forms
 
             ${'$'}bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             ${'$'}form = New-Object LaserOverlayForm
@@ -154,6 +154,7 @@ object WindowsReceiverScript {
         }
 
         ${'$'}lastBeacon = [DateTime]::MinValue
+        try {
         while (${'$'}true) {
             try {
                 if (([DateTime]::UtcNow - ${'$'}lastBeacon).TotalSeconds -ge 2) {
@@ -176,8 +177,8 @@ object WindowsReceiverScript {
                 }
                 elseif (${'$'}msg.StartsWith("LASER:ON:")) {
                     ${'$'}p = ${'$'}msg.Split(':')
-                    ${'$'}laserState.NormX = [double]${'$'}p[2]
-                    ${'$'}laserState.NormY = [double]${'$'}p[3]
+                    ${'$'}laserState.NormX = [double]::Parse(${'$'}p[2], [System.Globalization.CultureInfo]::InvariantCulture)
+                    ${'$'}laserState.NormY = [double]::Parse(${'$'}p[3], [System.Globalization.CultureInfo]::InvariantCulture)
                     ${'$'}laserState.Color = ${'$'}p[4]
                     ${'$'}laserState.Size  = [int]${'$'}p[5]
                     ${'$'}laserState.Active = ${'$'}true
@@ -221,6 +222,11 @@ object WindowsReceiverScript {
                     }
                 }
             } catch {}
+        }
+        } finally {
+            try { ${'$'}udp.Close() } catch {}
+            try { ${'$'}psOverlay.Dispose() } catch {}
+            try { ${'$'}overlayRunspace.Close() } catch {}
         }
     """.trimIndent()
 }

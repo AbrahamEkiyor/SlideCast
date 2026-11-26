@@ -59,8 +59,9 @@ It supports two transport modes—**Bluetooth HID** (driverless, zero software r
 
 ### Option 2: Wi-Fi UDP & Mobile Hotspot (`SlideCastReceiver.ps1`)
 
-1. In SlideCast, open **Windows Connection → Wi-Fi UDP** and tap **Script** to copy/view `SlideCastReceiver.ps1`.
-2. On your Windows laptop, save the script as `SlideCastReceiver.ps1` and run it in PowerShell:
+1. In SlideCast, open **Windows Connection → Wi-Fi UDP** and tap **Script**.
+2. Tap **Save .ps1** to export a clean UTF-8 `SlideCastReceiver.ps1` file directly (or tap **Copy** and paste into Windows **Notepad**—never save from WordPad, Word, or an HTML viewer).
+3. Transfer `SlideCastReceiver.ps1` to your Windows laptop and run it in PowerShell:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\SlideCastReceiver.ps1
    ```

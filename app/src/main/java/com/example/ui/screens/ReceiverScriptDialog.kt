@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,12 +24,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,7 +57,24 @@ fun ReceiverScriptDialog(
     BackHandler(onBack = onDismiss)
 
     val context = LocalContext.current
-    var copiedNotice by remember { mutableStateOf(false) }
+    var statusNotice by remember { mutableStateOf<String?>(null) }
+
+    val saveScriptLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri != null) {
+            val saved = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(WindowsReceiverScript.powershellScript.toByteArray(Charsets.UTF_8))
+                }
+            }.isSuccess
+            statusNotice = if (saved) {
+                "Saved clean UTF-8 SlideCastReceiver.ps1 file"
+            } else {
+                "Could not write file. Try Copy Script into Notepad."
+            }
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -82,7 +103,7 @@ fun ReceiverScriptDialog(
                             style = MaterialTheme.typography.headlineSmall
                         )
                         Text(
-                            text = "Save as SlideCastReceiver.ps1 & run in PowerShell on Windows 10/11",
+                            text = "Save as plain UTF-8 SlideCastReceiver.ps1 (use Save .ps1 or Windows Notepad — never WordPad/HTML).",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -103,7 +124,7 @@ fun ReceiverScriptDialog(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(280.dp)
+                        .height(260.dp)
                 ) {
                     Text(
                         text = WindowsReceiverScript.powershellScript,
@@ -118,9 +139,9 @@ fun ReceiverScriptDialog(
                     )
                 }
 
-                if (copiedNotice) {
+                statusNotice?.let { notice ->
                     Text(
-                        text = "Copied SlideCastReceiver.ps1 to clipboard",
+                        text = notice,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -128,8 +149,20 @@ fun ReceiverScriptDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Button(
+                        onClick = { saveScriptLauncher.launch("SlideCastReceiver.ps1") },
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("save_script_button")
+                    ) {
+                        Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Save .ps1", maxLines = 1)
+                    }
+
                     FilledTonalButton(
                         onClick = {
                             val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -139,7 +172,7 @@ fun ReceiverScriptDialog(
                                     WindowsReceiverScript.powershellScript
                                 )
                             )
-                            copiedNotice = true
+                            statusNotice = "Copied SlideCastReceiver.ps1 to clipboard"
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -148,10 +181,10 @@ fun ReceiverScriptDialog(
                     ) {
                         Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Copy Script")
+                        Text("Copy", maxLines = 1)
                     }
 
-                    Button(
+                    OutlinedButton(
                         onClick = {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -163,13 +196,10 @@ fun ReceiverScriptDialog(
                             )
                         },
                         modifier = Modifier
-                            .weight(1f)
                             .defaultMinSize(minHeight = 48.dp)
                             .testTag("share_script_button")
                     ) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Share")
+                        Icon(Icons.Rounded.Share, contentDescription = "Share script", modifier = Modifier.size(18.dp))
                     }
                 }
             }

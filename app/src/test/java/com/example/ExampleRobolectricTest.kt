@@ -73,4 +73,15 @@ class ExampleRobolectricTest {
         }
         composeTestRule.onNodeWithTag("swipe_visual_feedback").assertIsDisplayed()
     }
+
+    @Test
+    fun powershellScript_hasValidHereStringTerminatorsAndNoHtml() {
+        val script = com.example.transport.WindowsReceiverScript.powershellScript
+        val lines = script.lines()
+        org.junit.Assert.assertTrue(lines.first().startsWith("# SlideCast"))
+        org.junit.Assert.assertFalse(script.contains("&nbsp;"))
+        org.junit.Assert.assertFalse(script.contains("<html", ignoreCase = true))
+        org.junit.Assert.assertTrue(lines.any { it == "'@" })
+        org.junit.Assert.assertTrue(lines.any { it == "'@ -ReferencedAssemblies System.Windows.Forms" })
+    }
 }
