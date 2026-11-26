@@ -1,0 +1,6 @@
+{
+  "name": "SlideCast",
+  "description": "Low-latency wireless presentation and media remote for Windows laptops over Bluetooth HID and Wi-Fi UDP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
