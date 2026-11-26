@@ -10,7 +10,7 @@ It supports two transport modes—**Bluetooth HID** (driverless, zero software r
 
 - **Dual Low-Latency Transports**
   - **Bluetooth HID (`API 28+`)**: Registers the phone as a native composite Bluetooth keyboard, consumer media controller, and relative mouse (`BluetoothHidDevice`). Works out of the box with Windows 10/11 without installing anything on the PC.
-  - **Wi-Fi UDP (`API 24+`)**: Connects over home/office Wi-Fi or your phone's Mobile Hotspot via UDP port `58192`, with live round-trip latency (RTT) pings, saved PC profiles, and 1-tap LAN/Hotspot discovery.
+  - **Wi-Fi UDP (`API 24+`)**: Connects over home/office Wi-Fi or your phone's Mobile Hotspot via UDP port `58192`, with live round-trip latency (RTT) pings, saved PC profiles, 1-tap LAN/Hotspot discovery, and a background **Windows System Tray** PowerShell receiver (`SlideCastReceiver.ps1`) with direct UTF-8 `.ps1` file export.
 - **Slide Deck Control & Swipe Gestures**
   - Tactile controls for **Next / Previous Slide**, **Start (`F5`)**, **Start from Current (`Shift+F5`)**, **Exit (`Esc`)**, **Blackout (`B`)**, and **Whiteout (`W`)**.
   - **Swipe Gestures**: Swipe left on the deck pad for **Next Slide** and swipe right for **Previous Slide**, complete with drag follow-through, haptic feedback, and directional visual overlays.
@@ -65,9 +65,9 @@ It supports two transport modes—**Bluetooth HID** (driverless, zero software r
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\SlideCastReceiver.ps1
    ```
-   The console will display your PC's local IP address(es) and confirm it is listening on UDP port `58192`.
-3. Connect both devices to the same Wi-Fi network—or connect your laptop directly to your **phone's Mobile Hotspot**.
-4. Tap **Scan LAN** in SlideCast, or enter the laptop's IP address and port (`58192`) manually and tap **Connect & Save PC**.
+   The script prints your PC's local IP address(es), prevents duplicate listeners with a single-instance guard, and automatically moves to a hidden background process with an orange **SlideCast** icon in the **Windows System Tray**, so you can safely close the PowerShell window without disconnecting. Double-click or click **Show Connection Info** for your PC IP/port, or right-click → **Exit SlideCast Receiver** to stop it anytime *(pass `-Foreground` to keep the console attached)*.
+4. Connect both devices to the same Wi-Fi network—or connect your laptop directly to your **phone's Mobile Hotspot**.
+5. Tap **Scan LAN** in SlideCast, or enter the laptop's IP address and port (`58192`) manually and tap **Connect & Save PC**.
 
 #### How Mobile Hotspot Auto-Discovery Works
 Mobile hotspots and Windows Public network profiles often block standard UDP broadcasts. SlideCast solves this using three parallel discovery mechanisms:
@@ -133,7 +133,7 @@ app/src/main/java/com/example/
     │   ├── RemoteConsoleScreen.kt   # Deck swipe pad, virtual laser pad, trackpad & media bar
     │   ├── ConnectionSheet.kt       # Bluetooth HID & Wi-Fi UDP connection setup sheet
     │   ├── SettingsSheet.kt         # Keymaps, volume-key toggle, lockscreen, haptics & sensitivity
-    │   └── ReceiverScriptDialog.kt  # Copyable PowerShell script & firewall setup instructions
+    │   └── ReceiverScriptDialog.kt  # Direct UTF-8 .ps1 export, copy & share for SlideCastReceiver.ps1
     └── theme/                       # Material 3 dark console color palette, typography & theme
 ```
 

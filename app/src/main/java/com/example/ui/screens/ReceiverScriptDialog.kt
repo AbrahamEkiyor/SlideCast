@@ -103,7 +103,7 @@ fun ReceiverScriptDialog(
                             style = MaterialTheme.typography.headlineSmall
                         )
                         Text(
-                            text = "Save as plain UTF-8 SlideCastReceiver.ps1 (use Save .ps1 or Windows Notepad — never WordPad/HTML).",
+                            text = "Save as plain UTF-8 SlideCastReceiver.ps1 (use Save .ps1 or Notepad). Runs silently in the Windows System Tray even after closing PowerShell.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

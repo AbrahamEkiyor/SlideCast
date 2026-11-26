@@ -81,6 +81,11 @@ class ExampleRobolectricTest {
         org.junit.Assert.assertTrue(lines.first().startsWith("# SlideCast"))
         org.junit.Assert.assertFalse(script.contains("&nbsp;"))
         org.junit.Assert.assertFalse(script.contains("<html", ignoreCase = true))
+        org.junit.Assert.assertFalse(script.contains("\$st:"))
+        org.junit.Assert.assertFalse(script.contains("\$volLevel:"))
+        org.junit.Assert.assertFalse(script.contains("\$env:COMPUTERNAME:"))
+        org.junit.Assert.assertTrue(script.contains("NotifyIcon"))
+        org.junit.Assert.assertTrue(script.contains("-BackgroundWorker"))
         org.junit.Assert.assertTrue(lines.any { it == "'@" })
         org.junit.Assert.assertTrue(lines.any { it == "'@ -ReferencedAssemblies System.Windows.Forms" })
     }
